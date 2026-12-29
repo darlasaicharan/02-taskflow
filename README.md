@@ -2,7 +2,8 @@
 
 **Team / Solo name:** TECH TITANS (Puram Charan Reddy, Laxmi Garimella, Lanka Kruthik, Darla Sai Charan)  
 **Project / Track:** Track 02 — TaskFlow – Fix the task board  
-**Repository URL:** https://github.com/darlasaicharan/02-taskflow 
+**Repository URL:** https://github.com/darlasaicharan/02-taskflow
+
 ---
 
 ## 1. Problem Understanding
@@ -95,29 +96,59 @@ TaskFlow is a lightweight Kanban board web app (Node.js/Express backend, local J
 
 ## 3. Testing Summary
 
-- **Test command:** `npm test` (`node --test tests/regression.test.js`)
+- **Test command:** `npm test` (`node --test tests/regression.test.js tests/enhancements.test.js`)
 - **Test results:**
-  - **Before fixes** (run against unmodified backup via `APP_ROOT`): **0 / 14 passed, 14 failed** (`5012.0721 ms`).
-  - **After fixes:** **14 / 14 passed, 0 failed, 0 skipped** (`3216.3972 ms`).
+  - **Before bug fixes** (original backup via `APP_ROOT`): **0 / 14 passed, 14 failed** (`5012.0721 ms`).
+  - **After bug fixes:** **14 / 14 passed, 0 failed, 0 skipped** (`3216.3972 ms`).
+  - **After UI enhancements:** **20 / 20 passed, 0 failed, 0 skipped** (`3436.0035 ms` — all 14 regression tests + 6 new enhancement tests).
 - **Existing features checked:**
   - Automated E2E test (`tests/regression.test.js:509`): `GET /api/health` (`200 {"ok":true}`), validation rejecting empty title / unknown priority / bad due date (`400`), create (`201`, `id: 26`), edit + move (`200`), search by title and assignee, full server restart persistence, delete (`204`), and repeat delete (`404`).
-  - Live smoke test on `http://localhost:4102`: initial seed count (`24`), static assets `/`, `/app.js`, `/style.css` (`200`), search speed (`"r"` `4ms`, `"ra"` `3ms`, `"rav"` `4ms`, `"ravi"` `3ms`), moving a task across `todo` → `doing` → `done` → `doing` with title edit, invalid inputs (`400`), missing `PATCH`/`DELETE` (`404`), and 10 parallel `POST`s (`10/10` `201`, unique IDs `27–36`, `35` total tasks, `0` `.tmp` files).
+  - Live smoke test on `http://localhost:4102` (post-fix): initial seed count (`24`), static assets (`200`), search speed (`"r"` `4ms`, `"ra"` `3ms`, `"rav"` `4ms`, `"ravi"` `3ms`), moving a task across `todo` → `doing` → `done` → `doing` with title edit, invalid inputs (`400`), missing `PATCH`/`DELETE` (`404`), and 10 parallel `POST`s (`10/10` `201`, unique IDs `27–36`, `35` total tasks, `0` `.tmp` files).
+  - Live verification (post-enhancement): `/api/health` (`{"ok":true}`), legacy task normalization (`hasDescriptionDefault: true`), `400` on `2026-02-31` and `DELETE /api/tasks/abc`, combined `?priority=high&status=done` filter (`6` matches), and `200` on `/`, `/app.js`, `/style.css`.
   - Protected files verified unchanged by SHA-256 hash against the original backup (`data/seed.json` and `START_HERE.md`). `data/tasks.json` is excluded via `data/.gitignore` and not committed.
 
 ---
 
 ## 4. Remaining Issues
 
-- **Manual browser visual pass pending:** Live Chrome inspection via DevTools was blocked in this environment (`DevToolsActivePort` not found / remote debugging disabled). Visual verification of toast click-through (`BUG-10`) and desktop/mobile rendering (`BUG-11`) in a real browser has **not** yet been completed.
-- **Minor non-core edge cases (left outside the 13-bug scope):**
-  - `src/routes/tasks.js:32` accepts syntactically valid but impossible calendar dates (e.g., `"2026-02-31"`) and rejects empty-string `due: ""` on direct API calls (frontend converts `""` to `null`).
-  - `public/app.js:33` appends newly created tasks directly to `state.tasks` even when a search filter is active.
-  - `src/routes/tasks.js:72, 85` returns `404` instead of `400` for non-numeric `:id` values; line 22 coerces non-string `assignee` values with `String()`.
-  - `public/style.css:41` only visually differentiates `priority-high`; `low` and `normal` look identical.
+- **Manual browser visual pass pending:** Live Chrome inspection via DevTools was blocked in this environment (`DevToolsActivePort` not found / remote debugging disabled). Visual click-through verification of toast hit-testing (`BUG-10`), responsive layouts (`BUG-11`), calendar interaction, and the edit modal in a real browser has **not** yet been completed by automation.
 - **Organizer submission check:** Ensure the final commit and `final` tag are pushed to your **organizer-assigned private repository** (not only the personal public repo created during testing).
 
 ---
 
 ## 5. Approach and Learning
 
-I followed a red/green debugging workflow: audited every file first (`BUG_AUDIT.md`), backed up the original source and SHA-256 hashes of protected files, wrote 14 deterministic tests (`node:test` + `node:assert/strict`) that isolated each bug and confirmed all 14 failed before touching source code, then applied minimal root-cause fixes without adding dependencies. Key design choices included keeping a small `escapeHtml()` helper rather than rewriting card rendering, pairing `AbortController` with a request sequence ID so out-of-order responses can never overwrite newer state, and serializing JSON writes through a promise queue with atomic temp-file + `fs.rename()` writes. The most instructive catch came from live smoke testing inside OneDrive on Windows, where a redundant file rewrite on `DELETE /api/tasks/9999` triggered a transient `EPERM` rename error—fixed by skipping unchanged writes and adding bounded retries. AI assistance was used to audit the codebase, draft minimal fixes and tests, and run scripts; every suggestion was verified independently against the unmodified backup (14/14 failing before), final `npm test` (14/14 passing after), live HTTP smoke tests, and SHA-256 checks on `data/seed.json` and `START_HERE.md`.
+I followed a red/green debugging workflow: audited every file first (`BUG_AUDIT.md`), backed up the original source and SHA-256 hashes of protected files, wrote 14 deterministic tests (`node:test` + `node:assert/strict`) that isolated each bug and confirmed all 14 failed before touching source code, then applied minimal root-cause fixes without adding dependencies. Key design choices included keeping a small `escapeHtml()` helper rather than rewriting card rendering, pairing `AbortController` with a request sequence ID so out-of-order responses can never overwrite newer state, and serializing JSON writes through a promise queue with atomic temp-file + `fs.rename()` writes. The most instructive catch came from live smoke testing inside OneDrive on Windows, where a redundant file rewrite on `DELETE /api/tasks/9999` triggered a transient `EPERM` rename error—fixed by skipping unchanged writes and adding bounded retries. AI assistance was used to audit the codebase, draft minimal fixes, enhancements, and tests, and run scripts; every change was verified independently against the unmodified backup (14/14 failing before), final `npm test` (20/20 passing after), live HTTP smoke tests, and SHA-256 checks on `data/seed.json` and `START_HERE.md`.
+
+---
+
+## 6. Enhancements Implemented (Post-Fix UI & Validation Upgrades)
+
+Full details are documented in [ENHANCEMENTS.md](ENHANCEMENTS.md). All enhancements reuse the existing Express API and JSON file storage with **zero new dependencies**.
+
+- **Consistent Priority Color System (`public/style.css`):** Unified `:root` palette applied across card left stripes, priority pill badges, filter/form/edit dropdowns, live indicator dots, calendar chips, and the selected-date panel:
+  - **Low:** Green (`#2d8a4e` stripe / `#e7f6ec` background / `#1b6535` text)
+  - **Normal (default):** Blue (`#2f6fc0` stripe / `#e8f1fc` background / `#1c4e8a` text)
+  - **High:** Red (`#c93b31` stripe / `#fdecec` background / `#9c251d` text)
+- **Interactive Monthly Calendar (`public/index.html`, `public/app.js`, `public/style.css`):**
+  - **Board | Calendar** navigation toggle in the header using real task data from `/api/tasks`.
+  - **Previous Month**, **Next Month**, **Today**, direct **Month** selector, and **Year** input (`1970–2100`).
+  - Highlights today's local date and selected date, stacks priority-colored task chips (`+N more` overflow), opens the **Edit Task Modal** when clicking any task chip, and displays a **Selected Date Panel** with empty state and **"+ Add task for this date"** shortcut.
+  - Stays synced across create, edit, move, and delete operations and collapses chips into compact count badges below `520px` for horizontal-overflow-free mobile use.
+- **Local Due-Date Indicators (`public/app.js`):**
+  - **Due Today:** Distinct amber/orange badge (`Due Today`), hidden on completed tasks.
+  - **Overdue:** Red warning badge (`Overdue · <Mon D>`), never shown on `done` tasks.
+  - **Upcoming:** Formatted as `Due Jan 5` (adds year for other years).
+  - **No due date:** No misleading date badge rendered.
+  - All date checks use local `getFullYear()`, `getMonth() + 1`, and `getDate()` (no UTC `toISOString()` shifts).
+- **Enhanced Add & Edit Task Forms (`public/index.html`, `public/app.js`):**
+  - Added optional **Description** (`max 1000` chars) and **Status** fields alongside Title, Assignee, Priority (default `normal`), and Due Date picker in both `#taskForm` and the new `#editModal` (Escape/backdrop close, inline Delete, live priority dot).
+  - Validates required fields and real calendar dates, disables submit (`Saving…`) while saving to prevent duplicates, notifies if a newly added task is hidden by an active filter, and displays success/error toasts (including on delete).
+- **Search & Multi-Condition Filtering (`public/index.html`, `public/app.js`):**
+  - Combined AND filters for **Priority**, **Status**, **Assignee** (dynamically populated + `Unassigned`, preserved across empty searches), **Due** (`Due today`, `Overdue`, `Upcoming`, `No due date`), and **Specific date**, working together with `#search` (matches title, description, and assignee) across both Board and Calendar.
+  - Includes **Clear filters** button and live `Showing X of Y tasks` summary.
+- **Backward-Compatible Backend Validation & Defaults (`src/routes/tasks.js`):**
+  - Added `description` support and safe read normalization for older tasks missing `priority`, `due`, `assignee`, or `description`.
+  - Rejects impossible calendar dates (e.g., `2026-02-31` → `400`), accepts `due: ""` as `null`, rejects non-string `assignee` (`400`), returns `400` on invalid/non-numeric `:id`, and supports optional `?priority=`, `?status=`, `?assignee=`, and `?due=` query filters.
+- **New Automated Tests (`tests/enhancements.test.js`):**
+  - `ENH-01`..`ENH-06` verify CSS priority/due-date tokens, backend description/validation/legacy defaults/restart persistence, local due-date badges, multi-condition filters, calendar rendering/XSS/empty state, and client validation.

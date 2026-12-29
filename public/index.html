@@ -8,32 +8,112 @@
 </head>
 <body>
   <header class="bar">
-    <h1>TaskFlow</h1>
+    <div class="bar-left">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">TF</span>
+        <h1>TaskFlow</h1>
+      </div>
+      <nav class="view-nav" aria-label="Views">
+        <button type="button" class="nav-tab is-active" data-view="board" aria-pressed="true">Board</button>
+        <button type="button" class="nav-tab" data-view="calendar" aria-pressed="false">Calendar</button>
+      </nav>
+    </div>
     <label class="search">
       <span class="sr-only">Search tasks</span>
-      <input id="search" type="search" placeholder="Search title or assignee" autocomplete="off">
+      <input id="search" type="search" placeholder="Search title, description, or assignee" autocomplete="off">
     </label>
   </header>
 
-  <main class="layout">
+  <section class="filter-bar" aria-label="Task filters">
+    <div class="filter-controls">
+      <label class="filter-field">
+        <span>Priority</span>
+        <select id="filterPriority" class="priority-select">
+          <option value="">All priorities</option>
+          <option value="low">Low</option>
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>Status</span>
+        <select id="filterStatus">
+          <option value="">All statuses</option>
+          <option value="todo">To do</option>
+          <option value="doing">In progress</option>
+          <option value="done">Done</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>Assignee</span>
+        <select id="filterAssignee">
+          <option value="">All assignees</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>Due</span>
+        <select id="filterDue">
+          <option value="">All due dates</option>
+          <option value="today">Due today</option>
+          <option value="overdue">Overdue</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="none">No due date</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>Specific date</span>
+        <input id="filterDueDate" type="date" aria-label="Filter by exact due date">
+      </label>
+    </div>
+    <div class="filter-meta">
+      <span id="filterSummary" class="filter-summary">Loading tasks…</span>
+      <button type="button" id="clearFilters" class="btn-ghost" hidden>Clear filters</button>
+    </div>
+  </section>
+
+  <main class="layout" id="boardView">
     <aside class="composer">
-      <h2>New task</h2>
-      <form id="taskForm">
-        <label>Title <input name="title" required maxlength="120"></label>
-        <label>Assignee <input name="assignee" maxlength="40"></label>
+      <div class="composer-head">
+        <h2>New task</h2>
+        <span class="prio-dot priority-normal" id="formPriorityDot" title="Priority color"></span>
+      </div>
+      <form id="taskForm" novalidate>
+        <label>Title <span class="req">*</span>
+          <input name="title" required maxlength="120" placeholder="What needs to get done?">
+        </label>
+        <label>Description
+          <textarea name="description" rows="2" maxlength="1000" placeholder="Add optional notes or details"></textarea>
+        </label>
+        <label>Assignee
+          <input name="assignee" maxlength="40" placeholder="e.g. Ravi">
+        </label>
         <div class="pair">
           <label>Priority
-            <select name="priority">
+            <select name="priority" class="priority-select" id="formPriority">
               <option value="low">Low</option>
               <option value="normal" selected>Normal</option>
               <option value="high">High</option>
             </select>
           </label>
-          <label>Due <input name="due" type="date"></label>
+          <label>Status
+            <select name="status">
+              <option value="todo" selected>To do</option>
+              <option value="doing">In progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
         </div>
-        <button type="submit" class="primary">Add task</button>
+        <label>Due date
+          <input name="due" type="date">
+        </label>
+        <button type="submit" class="primary" id="submitBtn">Add task</button>
       </form>
       <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
+      <div class="priority-legend" aria-label="Priority legend">
+        <span class="prio-badge priority-low">Low</span>
+        <span class="prio-badge priority-normal">Normal</span>
+        <span class="prio-badge priority-high">High</span>
+      </div>
     </aside>
 
     <section class="board" id="board" aria-label="Task board">
@@ -51,6 +131,108 @@
       </div>
     </section>
   </main>
+
+  <section class="calendar-view" id="calendarView" aria-label="Task calendar" hidden>
+    <div class="cal-main">
+      <div class="cal-toolbar">
+        <div class="cal-nav">
+          <button type="button" id="calPrev" aria-label="Previous month">&larr;</button>
+          <select id="calMonth" aria-label="Select month">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+          <input id="calYear" type="number" min="1970" max="2100" aria-label="Select year">
+          <button type="button" id="calNext" aria-label="Next month">&rarr;</button>
+        </div>
+        <div class="cal-actions">
+          <button type="button" id="calToday" class="btn-outline">Today</button>
+          <span class="cal-legend">
+            <span class="cal-dot priority-low"></span>Low
+            <span class="cal-dot priority-normal"></span>Normal
+            <span class="cal-dot priority-high"></span>High
+          </span>
+        </div>
+      </div>
+
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid" aria-label="Monthly calendar"></div>
+    </div>
+
+    <aside class="cal-panel" aria-label="Selected date tasks">
+      <div class="cal-panel-head">
+        <div>
+          <p class="cal-panel-label">Selected date</p>
+          <h2 id="calSelectedTitle">—</h2>
+        </div>
+        <span class="count" id="calSelectedCount">0</span>
+      </div>
+      <button type="button" id="calAddForDate" class="primary full">+ Add task for this date</button>
+      <ul class="cal-task-list" id="calSelectedList"></ul>
+    </aside>
+  </section>
+
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="composer-head">
+          <h2 id="editModalTitle">Edit task</h2>
+          <span class="prio-dot priority-normal" id="editPriorityDot" title="Priority color"></span>
+        </div>
+        <button type="button" class="btn-icon" id="closeEditModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editForm" novalidate>
+        <input type="hidden" name="id">
+        <label>Title <span class="req">*</span>
+          <input name="title" required maxlength="120">
+        </label>
+        <label>Description
+          <textarea name="description" rows="3" maxlength="1000" placeholder="Add optional notes or details"></textarea>
+        </label>
+        <label>Assignee
+          <input name="assignee" maxlength="40" placeholder="Unassigned">
+        </label>
+        <div class="pair">
+          <label>Priority
+            <select name="priority" class="priority-select" id="editPriority">
+              <option value="low">Low</option>
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="todo">To do</option>
+              <option value="doing">In progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+        </div>
+        <label>Due date
+          <input name="due" type="date">
+        </label>
+        <p id="editMsg" class="msg" role="status" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="editDeleteBtn">Delete</button>
+          <div class="modal-actions-right">
+            <button type="button" id="cancelEditBtn">Cancel</button>
+            <button type="submit" class="primary" id="saveEditBtn">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
   <script src="/app.js"></script>
