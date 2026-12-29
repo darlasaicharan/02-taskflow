@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TaskFlow - Team Board</title>
   <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
   <header class="bar">
     <div class="bar-left">
@@ -20,7 +22,7 @@
     </div>
     <label class="search">
       <span class="sr-only">Search tasks</span>
-      <input id="search" type="search" placeholder="Search title, description, or assignee" autocomplete="off">
+      <input id="search" type="search" placeholder="Search title, description, or assignee name" autocomplete="off">
     </label>
   </header>
 
@@ -45,7 +47,7 @@
         </select>
       </label>
       <label class="filter-field">
-        <span>Assignee</span>
+        <span>Assignee Name</span>
         <select id="filterAssignee">
           <option value="">All assignees</option>
         </select>
@@ -84,8 +86,8 @@
         <label>Description
           <textarea name="description" rows="2" maxlength="1000" placeholder="Add optional notes or details"></textarea>
         </label>
-        <label>Assignee
-          <input name="assignee" maxlength="40" placeholder="e.g. Ravi">
+        <label>Assignee Name
+          <input name="assignee" maxlength="40" placeholder="e.g. charan reddy">
         </label>
         <div class="pair">
           <label>Priority
@@ -200,7 +202,7 @@
         <label>Description
           <textarea name="description" rows="3" maxlength="1000" placeholder="Add optional notes or details"></textarea>
         </label>
-        <label>Assignee
+        <label>Assignee Name
           <input name="assignee" maxlength="40" placeholder="Unassigned">
         </label>
         <div class="pair">
@@ -237,4 +239,5 @@
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
   <script src="/app.js"></script>
 </body>
+
 </html>
