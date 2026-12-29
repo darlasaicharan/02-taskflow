@@ -2,8 +2,7 @@
 
 **Team / Solo name:** TECH TITANS (Puram Charan Reddy, Laxmi Garimella, Lanka Kruthik, Darla Sai Charan)  
 **Project / Track:** Track 02 — TaskFlow – Fix the task board  
-**Repository URL:** https://github.com/darlasaicharan/02-taskflow *(update if submitting via your organizer-assigned private repository)*
-
+**Repository URL:** https://github.com/darlasaicharan/02-taskflow 
 ---
 
 ## 1. Problem Understanding
