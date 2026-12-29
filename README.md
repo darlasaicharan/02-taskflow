@@ -10,11 +10,11 @@
 
 | Field | Details |
 |---|---|
-| Team name | **TEAM CONFIRMATION REQUIRED** |
-| Team ID | **TEAM CONFIRMATION REQUIRED** |
+| Team name | **TECH TITANS** |
+| Team ID | **** |
 | Assigned track / project | Track 02 — TaskFlow – Fix the task board |
-| Participant names | **TEAM CONFIRMATION REQUIRED** |
-| Submission time | **TEAM CONFIRMATION REQUIRED** |
+| Participant names | **|PURAM CHARAN REDDY|LAXMI GARIMELLA|LANKA KRUTHIK|DARLA SAI CHARAN** |
+| Submission time | **** |
 
 ## 2. Codebase Understanding
 
